@@ -483,5 +483,37 @@ Use `--generator-set K8sConfig.<field>=value` (or place the same keys inside `--
 * `K8sConfig.k8s_image=<image>` - runtime image. Default **nvcr.io/nvidia/ai-dynamo/tensorrtllm-runtime:0.7.0**.
 * `K8sConfig.k8s_image_pull_secret=<secret>` - optional pull secret name.
 
+### Extra frontend and engine arguments
+
+Python callers can pass `extra_engine_args_config` to `cli_default` or `generate_backend_artifacts` to merge additional runtime arguments into `k8s_deploy.yaml`. The merge is role-aware for `prefill`, `decode`, and `agg` workers, also supports the `Frontend` service, and deduplicates CLI flags so the supplied config overwrites generated values for the same flag.
+
+For an already generated `generator_config.yaml`, use the helper script:
+
+```bash
+tools/generate_k8s_deploy_from_config.py \
+  results/.../disagg/top1/generator_config.yaml \
+  --backend sglang \
+  --extra-engine-args-config tools/extra_config.yaml \
+  --output-file results/.../disagg/top1/k8s_deploy.yaml
+```
+
+The extra config may define common frontend args plus backend/role-specific engine args:
+
+```yaml
+frontend:
+  command: [python3, -m, dynamo.frontend]
+  args:
+    --router-mode: kv
+    --dyn-chat-processor: sglang
+
+sglang:
+  prefill:
+    --disaggregation-mode: prefill
+    --disaggregation-transfer-backend: nixl
+  decode:
+    --disaggregation-mode: decode
+    --disaggregation-transfer-backend: nixl
+```
+
 
 ---

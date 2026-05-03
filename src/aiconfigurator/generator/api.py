@@ -19,6 +19,7 @@ import yaml
 from prettytable import PrettyTable
 
 from .artifacts import ArtifactWriter
+from .extra_args import apply_extra_args_to_k8s_deploy
 from .rendering import _cast_literal, render_backend_parameters, render_backend_templates
 from .utils import (
     DEFAULT_BACKEND,
@@ -265,6 +266,7 @@ def generate_backend_artifacts(
     backend_version: Optional[str] = None,
     deployment_target: Optional[str] = None,
     use_dynamo_generator: bool = False,
+    extra_engine_args_config: Optional[dict[str, Any]] = None,
 ) -> dict[str, str]:
     """
     Generate complete backend artifacts including run scripts, configs, and k8s YAML.
@@ -281,6 +283,9 @@ def generate_backend_artifacts(
         use_dynamo_generator: If True, use Dynamo's Python config modifiers
             (equivalent to deployment_target='dynamo-python'). Cannot be combined
             with an explicit deployment_target.
+        extra_engine_args_config: Optional mapping with frontend and worker engine
+            args to merge into k8s_deploy.yaml. Config-provided flags overwrite
+            generated flags.
 
     Returns:
         Dictionary mapping artifact names to their content
@@ -303,6 +308,13 @@ def generate_backend_artifacts(
         backend_version,
         deployment_target=deployment_target,
     )
+
+    if extra_engine_args_config and artifacts.get("k8s_deploy.yaml"):
+        artifacts["k8s_deploy.yaml"] = apply_extra_args_to_k8s_deploy(
+            artifacts["k8s_deploy.yaml"],
+            backend,
+            extra_engine_args_config,
+        )
 
     if output_dir:
         params_obj = params.get("params", {})

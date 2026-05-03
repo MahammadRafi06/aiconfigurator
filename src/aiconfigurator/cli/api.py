@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
+from typing import Any
 
 import pandas as pd
 
@@ -149,6 +150,7 @@ def cli_default(
     generator_set: list[str] | None = None,
     generator_config: str | None = None,
     generator_dynamo_version: str | None = None,
+    extra_engine_args_config: dict[str, Any] | None = None,
 ) -> CLIResult:
     """
     Run the default CLI mode: compare aggregated vs disaggregated serving.
@@ -190,6 +192,8 @@ def cli_default(
             Equivalent to repeating ``--generator-set`` on the CLI.
         generator_config: Path to a unified generator YAML config file.
         generator_dynamo_version: Override Dynamo version used by the generator.
+        extra_engine_args_config: Optional mapping with frontend and worker engine
+            args to merge into generated k8s_deploy.yaml.
 
     Returns:
         CLIResult with chosen experiment, best configs, pareto fronts, and throughputs.
@@ -269,6 +273,7 @@ def cli_default(
         mock_args.generator_set = generator_set
         mock_args.generator_config = generator_config
         mock_args.generator_dynamo_version = generator_dynamo_version
+        mock_args.extra_engine_args_config = extra_engine_args_config
 
         save_results(
             args=mock_args,
@@ -277,6 +282,7 @@ def cli_default(
             task_configs=result.task_configs,
             save_dir=save_dir,
             generated_backend_version=None,
+            extra_engine_args_config=extra_engine_args_config,
         )
 
     return result

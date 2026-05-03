@@ -1,0 +1,39 @@
+frontend:
+  command:
+    - python3
+    - -m
+    - dynamo.frontend
+  args:
+    - --router-mode
+    - kv
+    - --dyn-chat-processor
+    - sglang
+    - --tool-call-parser
+    - hermes
+    - --reasoning-parser
+    - qwen3
+
+sglang:
+  prefill:
+    - --trust-remote-code
+    - --skip-tokenizer-init
+    - --disaggregation-mode
+    - prefill
+    - --disaggregation-transfer-backend
+    - nixl
+    - --disaggregation-bootstrap-port
+    - "12345"
+    - --host
+    - "0.0.0.0"
+
+  decode:
+    - --trust-remote-code
+    - --skip-tokenizer-init
+    - --disaggregation-mode
+    - decode
+    - --disaggregation-transfer-backend
+    - nixl
+    - --disaggregation-bootstrap-port
+    - "12345"
+    - --host
+    - "0.0.0.0"

@@ -469,6 +469,7 @@ def save_results(
     save_dir: str,
     generated_backend_version: str | None = None,
     backend: str | None = None,
+    extra_engine_args_config: dict | None = None,
 ):
     """Save the results to a directory."""
 
@@ -505,6 +506,9 @@ def save_results(
     try:
         safe_result_dir = safe_mkdir(result_dir_path, exist_ok=True)
         generator_overrides = load_generator_overrides_from_args(args)
+        resolved_extra_engine_args_config = extra_engine_args_config
+        if resolved_extra_engine_args_config is None:
+            resolved_extra_engine_args_config = getattr(args, "extra_engine_args_config", None)
 
         # Save overall pareto plots in the root directory
         fig, ax = plt.subplots(1, 1, figsize=(8, 5))
@@ -773,6 +777,7 @@ def save_results(
                             backend_version=row_backend_version,
                             output_dir=top_config_dir,
                             deployment_target=deployment_target,
+                            extra_engine_args_config=resolved_extra_engine_args_config,
                         )
                     except Exception as exc:
                         logger.warning(
